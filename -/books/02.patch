@@ -1,0 +1,35 @@
+diff --git a/database/seeders/CategorySeeder.php b/database/seeders/CategorySeeder.php
+new file mode 100644
+index 0000000..58531e6
+--- /dev/null
++++ b/database/seeders/CategorySeeder.php
+@@ -0,0 +1,16 @@
++<?php
++
++namespace Database\Seeders;
++
++use App\Models\Category;
++use Illuminate\Database\Seeder;
++
++class CategorySeeder extends Seeder
++{
++    public function run(): void
++    {
++        foreach (['Fiction', 'Information Technology', 'Science', 'History', 'Filipiniana'] as $name) {
++            Category::firstOrCreate(['category_name' => $name]);
++        }
++    }
++}
+diff --git a/database/seeders/DatabaseSeeder.php b/database/seeders/DatabaseSeeder.php
+index 6b901f8..3d6e3ff 100644
+--- a/database/seeders/DatabaseSeeder.php
++++ b/database/seeders/DatabaseSeeder.php
+@@ -17,6 +17,8 @@ public function run(): void
+     {
+         // User::factory(10)->create();
+ 
++        $this->call(CategorySeeder::class);
++
+         User::factory()->create([
+             'name' => 'Test User',
+             'email' => 'test@example.com',

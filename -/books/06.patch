@@ -1,0 +1,136 @@
+diff --git a/app/Http/Controllers/BookController.php b/app/Http/Controllers/BookController.php
+new file mode 100644
+index 0000000..a31ed52
+--- /dev/null
++++ b/app/Http/Controllers/BookController.php
+@@ -0,0 +1,16 @@
++<?php
++
++namespace App\Http\Controllers;
++
++use App\Models\Book;
++use Illuminate\Http\Request;
++
++class BookController extends Controller
++{
++    public function index(Request $request)
++    {
++        $books = Book::with('category')->orderBy('title')->paginate(10);
++
++        return view('books.index', compact('books'));
++    }
++}
+diff --git a/resources/views/books/index.blade.php b/resources/views/books/index.blade.php
+new file mode 100644
+index 0000000..8ed2db0
+--- /dev/null
++++ b/resources/views/books/index.blade.php
+@@ -0,0 +1,52 @@
++<x-app-layout>
++    <x-slot name="header">
++        <div class="flex items-center justify-between">
++            <h2 class="font-semibold text-xl text-gray-800">Books</h2>
++            {{-- add-button --}}
++        </div>
++    </x-slot>
++
++    <div class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8 space-y-4">
++        {{-- flash --}}
++        {{-- search --}}
++
++        <div id="results">
++            <div class="bg-white shadow-sm rounded-lg overflow-x-auto">
++                <table class="min-w-full text-sm">
++                    <thead class="bg-slate-800 text-left text-white">
++                        <tr>
++                            <th class="px-4 py-3">Shelf</th>
++                            <th class="px-4 py-3">Title and author</th>
++                            <th class="px-4 py-3">Category</th>
++                            <th class="px-4 py-3">Copies left</th>
++                            <th class="px-4 py-3">Status</th>
++                            <th class="px-4 py-3 text-right">Actions</th>
++                        </tr>
++                    </thead>
++                    <tbody class="divide-y divide-gray-100">
++                        @forelse ($books as $book)
++                            <tr class="hover:bg-slate-50">
++                                <td class="px-4 py-3">
++                                    <span class="border-l-4 border-slate-800 pl-2 font-semibold">{{ $book->shelf_location ?? 'None' }}</span>
++                                </td>
++                                <td class="px-4 py-3">
++                                    <div class="font-medium text-gray-900">{{ $book->title }}</div>
++                                    <div class="text-gray-500">{{ $book->author }}</div>
++                                </td>
++                                <td class="px-4 py-3">{{ $book->category->category_name }}</td>
++                                <td class="px-4 py-3">{{ $book->available_copies }} of {{ $book->quantity }}</td>
++                                <td class="px-4 py-3">@include('books.status')</td>
++                                <td class="px-4 py-3 text-right space-x-3 whitespace-nowrap">
++                                    {{-- actions --}}
++                                </td>
++                            </tr>
++                        @empty
++                            <tr><td colspan="6" class="px-4 py-8 text-center text-gray-500">No books found.</td></tr>
++                        @endforelse
++                    </tbody>
++                </table>
++            </div>
++            <div class="mt-4">{{ $books->links() }}</div>
++        </div>
++    </div>
++</x-app-layout>
+diff --git a/resources/views/books/status.blade.php b/resources/views/books/status.blade.php
+new file mode 100644
+index 0000000..5dfe16d
+--- /dev/null
++++ b/resources/views/books/status.blade.php
+@@ -0,0 +1,6 @@
++<span @class([
++    'inline-block rounded px-2 py-0.5 text-xs font-medium',
++    'bg-emerald-100 text-emerald-800' => $book->book_status === 'Available',
++    'bg-amber-100 text-amber-800' => $book->book_status === 'Unavailable',
++    'bg-gray-200 text-gray-700' => $book->book_status === 'Archived',
++])>{{ $book->book_status }}</span>
+diff --git a/resources/views/layouts/navigation.blade.php b/resources/views/layouts/navigation.blade.php
+index c2d3a65..fa0500c 100644
+--- a/resources/views/layouts/navigation.blade.php
++++ b/resources/views/layouts/navigation.blade.php
+@@ -15,6 +15,9 @@
+                     <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
+                         {{ __('Dashboard') }}
+                     </x-nav-link>
++                    <x-nav-link :href="route('books.index')" :active="request()->routeIs('books.*')">
++                        Books
++                    </x-nav-link>
+                 </div>
+             </div>
+ 
+@@ -70,6 +73,9 @@
+             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
+                 {{ __('Dashboard') }}
+             </x-responsive-nav-link>
++            <x-responsive-nav-link :href="route('books.index')" :active="request()->routeIs('books.*')">
++                Books
++            </x-responsive-nav-link>
+         </div>
+ 
+         <!-- Responsive Settings Options -->
+diff --git a/routes/web.php b/routes/web.php
+index 74bb7ca..a2e03e2 100644
+--- a/routes/web.php
++++ b/routes/web.php
+@@ -1,5 +1,6 @@
+ <?php
+ 
++use App\Http\Controllers\BookController;
+ use App\Http\Controllers\ProfileController;
+ use Illuminate\Support\Facades\Route;
+ 
+@@ -17,4 +18,8 @@
+     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+ });
+ 
++Route::middleware('auth')->group(function () {
++    Route::resource('books', BookController::class)->only(['index']);
++});
++
+ require __DIR__.'/auth.php';

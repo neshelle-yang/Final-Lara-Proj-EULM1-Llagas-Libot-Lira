@@ -1,0 +1,74 @@
+diff --git a/app/Http/Controllers/BookController.php b/app/Http/Controllers/BookController.php
+index a38ab40..5ecca66 100644
+--- a/app/Http/Controllers/BookController.php
++++ b/app/Http/Controllers/BookController.php
+@@ -4,6 +4,7 @@
+ 
+ use App\Models\Book;
+ use App\Models\Category;
++use Illuminate\Database\QueryException;
+ use Illuminate\Http\Request;
+ use Illuminate\Validation\Rule;
+ 
+@@ -51,6 +52,20 @@ public function update(Request $request, Book $book)
+         return redirect()->route('books.index')->with('success', 'Book updated.');
+     }
+ 
++    public function destroy(Request $request, Book $book)
++    {
++        // Only Admin can delete records
++        abort_unless($request->user()->role === 'Admin', 403);
++
++        try {
++            $book->delete();
++        } catch (QueryException) {
++            return back()->with('error', 'This book has borrowing records. Set its status to Archived instead.');
++        }
++
++        return redirect()->route('books.index')->with('success', 'Book deleted.');
++    }
++
+     private function validated(Request $request, ?Book $book = null): array
+     {
+         $data = $request->validate([
+diff --git a/resources/views/books/index.blade.php b/resources/views/books/index.blade.php
+index 8a39542..dcfc0d8 100644
+--- a/resources/views/books/index.blade.php
++++ b/resources/views/books/index.blade.php
+@@ -39,7 +39,22 @@
+                                 <td class="px-4 py-3 text-right space-x-3 whitespace-nowrap">
+                                     <a href="{{ route('books.show', $book) }}" class="text-slate-700 underline">View</a>
+                                     <a href="{{ route('books.edit', $book) }}" class="text-slate-700 underline">Edit</a>
+-                                    {{-- delete --}}
++                                    @if (auth()->user()->role === 'Admin')
++                                        <button type="button" class="text-red-700 underline" x-data
++                                            x-on:click="$dispatch('open-modal', 'delete-book-{{ $book->book_id }}')">Delete</button>
++
++                                        <x-modal name="delete-book-{{ $book->book_id }}" maxWidth="md">
++                                            <form method="POST" action="{{ route('books.destroy', $book) }}" class="p-6 text-left whitespace-normal">
++                                                @csrf
++                                                @method('DELETE')
++                                                <p class="text-base">Delete <strong>{{ $book->title }}</strong>? This cannot be undone.</p>
++                                                <div class="mt-6 flex justify-end gap-3">
++                                                    <x-secondary-button x-on:click="$dispatch('close')">Cancel</x-secondary-button>
++                                                    <x-danger-button>Delete book</x-danger-button>
++                                                </div>
++                                            </form>
++                                        </x-modal>
++                                    @endif
+                                 </td>
+                             </tr>
+                         @empty
+diff --git a/routes/web.php b/routes/web.php
+index 99f8f0a..b3bb7c6 100644
+--- a/routes/web.php
++++ b/routes/web.php
+@@ -19,7 +19,7 @@
+ });
+ 
+ Route::middleware('auth')->group(function () {
+-    Route::resource('books', BookController::class)->only(['index', 'create', 'store', 'show', 'edit', 'update']);
++    Route::resource('books', BookController::class);
+ });
+ 
+ require __DIR__.'/auth.php';

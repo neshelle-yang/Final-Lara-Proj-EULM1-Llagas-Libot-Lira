@@ -1,0 +1,53 @@
+diff --git a/app/Models/Category.php b/app/Models/Category.php
+new file mode 100644
+index 0000000..705217e
+--- /dev/null
++++ b/app/Models/Category.php
+@@ -0,0 +1,18 @@
++<?php
++
++namespace App\Models;
++
++use Illuminate\Database\Eloquent\Model;
++use Illuminate\Database\Eloquent\Relations\HasMany;
++
++class Category extends Model
++{
++    protected $primaryKey = 'category_id';
++
++    protected $fillable = ['category_name', 'description'];
++
++    public function books(): HasMany
++    {
++        return $this->hasMany(Book::class, 'book_category_id', 'category_id');
++    }
++}
+diff --git a/database/migrations/2026_12_14_000001_create_categories_table.php b/database/migrations/2026_12_14_000001_create_categories_table.php
+new file mode 100644
+index 0000000..01857f4
+--- /dev/null
++++ b/database/migrations/2026_12_14_000001_create_categories_table.php
+@@ -0,0 +1,23 @@
++<?php
++
++use Illuminate\Database\Migrations\Migration;
++use Illuminate\Database\Schema\Blueprint;
++use Illuminate\Support\Facades\Schema;
++
++return new class extends Migration
++{
++    public function up(): void
++    {
++        Schema::create('categories', function (Blueprint $table) {
++            $table->id('category_id');
++            $table->string('category_name');
++            $table->text('description')->nullable();
++            $table->timestamps();
++        });
++    }
++
++    public function down(): void
++    {
++        Schema::dropIfExists('categories');
++    }
++};
