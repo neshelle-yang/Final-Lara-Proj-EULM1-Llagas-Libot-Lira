@@ -1,3 +1,4 @@
+import './books';
 
 
 import Alpine from 'alpinejs';
