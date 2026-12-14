@@ -1,0 +1,52 @@
+<x-app-layout>
+    <x-slot name="header">
+        <div class="flex items-center justify-between">
+            <h2 class="font-semibold text-xl text-gray-800">Books</h2>
+            {{-- add-button --}}
+        </div>
+    </x-slot>
+
+    <div class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8 space-y-4">
+        {{-- flash --}}
+        {{-- search --}}
+
+        <div id="results">
+            <div class="bg-white shadow-sm rounded-lg overflow-x-auto">
+                <table class="min-w-full text-sm">
+                    <thead class="bg-slate-800 text-left text-white">
+                        <tr>
+                            <th class="px-4 py-3">Shelf</th>
+                            <th class="px-4 py-3">Title and author</th>
+                            <th class="px-4 py-3">Category</th>
+                            <th class="px-4 py-3">Copies left</th>
+                            <th class="px-4 py-3">Status</th>
+                            <th class="px-4 py-3 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        @forelse ($books as $book)
+                            <tr class="hover:bg-slate-50">
+                                <td class="px-4 py-3">
+                                    <span class="border-l-4 border-slate-800 pl-2 font-semibold">{{ $book->shelf_location ?? 'None' }}</span>
+                                </td>
+                                <td class="px-4 py-3">
+                                    <div class="font-medium text-gray-900">{{ $book->title }}</div>
+                                    <div class="text-gray-500">{{ $book->author }}</div>
+                                </td>
+                                <td class="px-4 py-3">{{ $book->category->category_name }}</td>
+                                <td class="px-4 py-3">{{ $book->available_copies }} of {{ $book->quantity }}</td>
+                                <td class="px-4 py-3">@include('books.status')</td>
+                                <td class="px-4 py-3 text-right space-x-3 whitespace-nowrap">
+                                    {{-- actions --}}
+                                </td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="6" class="px-4 py-8 text-center text-gray-500">No books found.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+            <div class="mt-4">{{ $books->links() }}</div>
+        </div>
+    </div>
+</x-app-layout>
