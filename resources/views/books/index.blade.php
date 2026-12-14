@@ -8,7 +8,11 @@
 
     <div class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8 space-y-4">
         @include('books.flash')
-        {{-- search --}}
+        <form id="search-form" method="GET" action="{{ route('books.index') }}" class="flex gap-2">
+            <x-text-input type="search" name="search" :value="request('search')" class="w-full sm:w-96"
+                placeholder="Search title, author, or ISBN" aria-label="Search books" />
+            <x-secondary-button type="submit">Search</x-secondary-button>
+        </form>
 
         <div id="results">
             <div class="bg-white shadow-sm rounded-lg overflow-x-auto">

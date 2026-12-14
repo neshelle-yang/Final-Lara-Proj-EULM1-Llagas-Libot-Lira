@@ -12,7 +12,16 @@ class BookController extends Controller
 {
     public function index(Request $request)
     {
-        $books = Book::with('category')->orderBy('title')->paginate(10);
+        $search = $request->string('search')->trim()->lower()->value();
+
+        $books = Book::with('category')
+            ->when($search !== '', fn ($query) => $query->where(fn ($q) => $q
+                ->whereLike('title', "%{$search}%")
+                ->orWhereLike('author', "%{$search}%")
+                ->orWhereLike('isbn', "%{$search}%")))
+            ->orderBy('title')
+            ->paginate(10)
+            ->withQueryString();
 
         return view('books.index', compact('books'));
     }
