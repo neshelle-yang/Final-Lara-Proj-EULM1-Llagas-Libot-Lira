@@ -38,7 +38,8 @@
                                 <td class="px-4 py-3">@include('books.status')</td>
                                 <td class="px-4 py-3 text-right space-x-3 whitespace-nowrap">
                                     <a href="{{ route('books.show', $book) }}" class="text-slate-700 underline">View</a>
-                                    {{-- more-actions --}}
+                                    <a href="{{ route('books.edit', $book) }}" class="text-slate-700 underline">Edit</a>
+                                    {{-- delete --}}
                                 </td>
                             </tr>
                         @empty

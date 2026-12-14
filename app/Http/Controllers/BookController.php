@@ -36,6 +36,21 @@ class BookController extends Controller
         return view('books.show', compact('book'));
     }
 
+    public function edit(Book $book)
+    {
+        return view('books.edit', [
+            'book' => $book,
+            'categories' => Category::orderBy('category_name')->get(),
+        ]);
+    }
+
+    public function update(Request $request, Book $book)
+    {
+        $book->update($this->validated($request, $book));
+
+        return redirect()->route('books.index')->with('success', 'Book updated.');
+    }
+
     private function validated(Request $request, ?Book $book = null): array
     {
         $data = $request->validate([
