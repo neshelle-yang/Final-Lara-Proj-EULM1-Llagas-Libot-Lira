@@ -39,7 +39,22 @@
                                 <td class="px-4 py-3 text-right space-x-3 whitespace-nowrap">
                                     <a href="{{ route('books.show', $book) }}" class="text-slate-700 underline">View</a>
                                     <a href="{{ route('books.edit', $book) }}" class="text-slate-700 underline">Edit</a>
-                                    {{-- delete --}}
+                                    @if (auth()->user()->role === 'Admin')
+                                        <button type="button" class="text-red-700 underline" x-data
+                                            x-on:click="$dispatch('open-modal', 'delete-book-{{ $book->book_id }}')">Delete</button>
+
+                                        <x-modal name="delete-book-{{ $book->book_id }}" maxWidth="md">
+                                            <form method="POST" action="{{ route('books.destroy', $book) }}" class="p-6 text-left whitespace-normal">
+                                                @csrf
+                                                @method('DELETE')
+                                                <p class="text-base">Delete <strong>{{ $book->title }}</strong>? This cannot be undone.</p>
+                                                <div class="mt-6 flex justify-end gap-3">
+                                                    <x-secondary-button x-on:click="$dispatch('close')">Cancel</x-secondary-button>
+                                                    <x-danger-button>Delete book</x-danger-button>
+                                                </div>
+                                            </form>
+                                        </x-modal>
+                                    @endif
                                 </td>
                             </tr>
                         @empty

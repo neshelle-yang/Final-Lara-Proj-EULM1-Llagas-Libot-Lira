@@ -19,7 +19,7 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
-    Route::resource('books', BookController::class)->only(['index', 'create', 'store', 'show', 'edit', 'update']);
+    Route::resource('books', BookController::class);
 });
 
 require __DIR__.'/auth.php';

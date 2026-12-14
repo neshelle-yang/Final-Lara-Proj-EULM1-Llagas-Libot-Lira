@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Book;
 use App\Models\Category;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -49,6 +50,20 @@ class BookController extends Controller
         $book->update($this->validated($request, $book));
 
         return redirect()->route('books.index')->with('success', 'Book updated.');
+    }
+
+    public function destroy(Request $request, Book $book)
+    {
+        // Only Admin can delete records
+        abort_unless($request->user()->role === 'Admin', 403);
+
+        try {
+            $book->delete();
+        } catch (QueryException) {
+            return back()->with('error', 'This book has borrowing records. Set its status to Archived instead.');
+        }
+
+        return redirect()->route('books.index')->with('success', 'Book deleted.');
     }
 
     private function validated(Request $request, ?Book $book = null): array
