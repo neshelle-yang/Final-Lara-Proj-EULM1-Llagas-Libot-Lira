@@ -37,7 +37,8 @@
                                 <td class="px-4 py-3">{{ $book->available_copies }} of {{ $book->quantity }}</td>
                                 <td class="px-4 py-3">@include('books.status')</td>
                                 <td class="px-4 py-3 text-right space-x-3 whitespace-nowrap">
-                                    {{-- actions --}}
+                                    <a href="{{ route('books.show', $book) }}" class="text-slate-700 underline">View</a>
+                                    {{-- more-actions --}}
                                 </td>
                             </tr>
                         @empty

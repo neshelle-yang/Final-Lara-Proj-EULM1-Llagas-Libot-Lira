@@ -31,6 +31,11 @@ class BookController extends Controller
         return redirect()->route('books.index')->with('success', 'Book added.');
     }
 
+    public function show(Book $book)
+    {
+        return view('books.show', compact('book'));
+    }
+
     private function validated(Request $request, ?Book $book = null): array
     {
         $data = $request->validate([
