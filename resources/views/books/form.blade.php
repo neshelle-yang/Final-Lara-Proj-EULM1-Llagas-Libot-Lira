@@ -1,17 +1,22 @@
 @csrf
 <div class="grid gap-4 sm:grid-cols-2">
     @foreach ([
-        'title' => ['Title', 'text', 'e.g. Introduction to Algorithms'],
-        'author' => ['Author', 'text', 'e.g. Thomas H. Cormen'],
-        'isbn' => ['ISBN', 'text', 'e.g. 978-0-262-04630-5'],
-        'publisher' => ['Publisher', 'text', 'e.g. MIT Press (optional)'],
-        'publication_year' => ['Publication year', 'number', 'e.g. 2022 (optional)'],
-        'shelf_location' => ['Shelf location', 'text', 'e.g. B-6 (optional)'],
-        'quantity' => ['Total copies', 'number', 'How many copies the library owns, e.g. 4'],
-        'available_copies' => ['Available copies', 'number', 'Copies on the shelf now, e.g. 4'],
-    ] as $field => [$label, $type, $hint])
+        'title' => ['Title', 'text', 'Title of the book', false],
+        'author' => ['Author', 'text', 'Name of the author', false],
+        'isbn' => ['ISBN', 'text', ' e.g. 978-0-262-04630-5', false],
+        'publisher' => ['Publisher', 'text', 'Name of the publisher', true],
+        'publication_year' => ['Publication year', 'number', 'e.g. 2022', true],
+        'shelf_location' => ['Shelf location', 'text', 'Shelf code, e.g. B-6', true],
+        'quantity' => ['Total copies', 'number', 'e.g. 4', false],
+        'available_copies' => ['Available copies', 'number', 'e.g. 4', false],
+    ] as $field => [$label, $type, $hint, $optional])
         <div>
-            <x-input-label :for="$field" :value="$label" />
+            <x-input-label :for="$field">
+                {{ $label }}
+                @if ($optional)
+                    <span class="ml-1 text-xs font-normal text-gray-400">*optional</span>
+                @endif
+            </x-input-label>
             <x-text-input :id="$field" :name="$field" :type="$type" class="mt-1 block w-full" :value="old($field, $book->$field)" :placeholder="$hint" />
             <x-input-error :messages="$errors->get($field)" class="mt-1" />
         </div>
