@@ -1,18 +1,18 @@
 @csrf
 <div class="grid gap-4 sm:grid-cols-2">
     @foreach ([
-        'title' => ['Title', 'text'],
-        'author' => ['Author', 'text'],
-        'isbn' => ['ISBN', 'text'],
-        'publisher' => ['Publisher', 'text'],
-        'publication_year' => ['Publication year', 'number'],
-        'shelf_location' => ['Shelf location', 'text'],
-        'quantity' => ['Total copies', 'number'],
-        'available_copies' => ['Available copies', 'number'],
-    ] as $field => [$label, $type])
+        'title' => ['Title', 'text', 'e.g. Introduction to Algorithms'],
+        'author' => ['Author', 'text', 'e.g. Thomas H. Cormen'],
+        'isbn' => ['ISBN', 'text', 'e.g. 978-0-262-04630-5'],
+        'publisher' => ['Publisher', 'text', 'e.g. MIT Press (optional)'],
+        'publication_year' => ['Publication year', 'number', 'e.g. 2022 (optional)'],
+        'shelf_location' => ['Shelf location', 'text', 'e.g. B-6 (optional)'],
+        'quantity' => ['Total copies', 'number', 'How many copies the library owns, e.g. 4'],
+        'available_copies' => ['Available copies', 'number', 'Copies on the shelf now, e.g. 4'],
+    ] as $field => [$label, $type, $hint])
         <div>
             <x-input-label :for="$field" :value="$label" />
-            <x-text-input :id="$field" :name="$field" :type="$type" class="mt-1 block w-full" :value="old($field, $book->$field)" />
+            <x-text-input :id="$field" :name="$field" :type="$type" class="mt-1 block w-full" :value="old($field, $book->$field)" :placeholder="$hint" />
             <x-input-error :messages="$errors->get($field)" class="mt-1" />
         </div>
     @endforeach
