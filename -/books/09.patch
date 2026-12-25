@@ -1,0 +1,71 @@
+diff --git a/app/Http/Controllers/BookController.php b/app/Http/Controllers/BookController.php
+index 6f5e4e7..a38ab40 100644
+--- a/app/Http/Controllers/BookController.php
++++ b/app/Http/Controllers/BookController.php
+@@ -36,6 +36,21 @@ public function show(Book $book)
+         return view('books.show', compact('book'));
+     }
+ 
++    public function edit(Book $book)
++    {
++        return view('books.edit', [
++            'book' => $book,
++            'categories' => Category::orderBy('category_name')->get(),
++        ]);
++    }
++
++    public function update(Request $request, Book $book)
++    {
++        $book->update($this->validated($request, $book));
++
++        return redirect()->route('books.index')->with('success', 'Book updated.');
++    }
++
+     private function validated(Request $request, ?Book $book = null): array
+     {
+         $data = $request->validate([
+diff --git a/resources/views/books/edit.blade.php b/resources/views/books/edit.blade.php
+new file mode 100644
+index 0000000..d0988ee
+--- /dev/null
++++ b/resources/views/books/edit.blade.php
+@@ -0,0 +1,12 @@
++<x-app-layout>
++    <x-slot name="header">
++        <h2 class="font-semibold text-xl text-gray-800">Edit book</h2>
++    </x-slot>
++
++    <div class="max-w-3xl mx-auto py-8 px-4">
++        <form method="POST" action="{{ route('books.update', $book) }}" class="bg-white shadow-sm rounded-lg p-6">
++            @method('PUT')
++            @include('books.form')
++        </form>
++    </div>
++</x-app-layout>
+diff --git a/resources/views/books/index.blade.php b/resources/views/books/index.blade.php
+index e376126..8a39542 100644
+--- a/resources/views/books/index.blade.php
++++ b/resources/views/books/index.blade.php
+@@ -38,7 +38,8 @@
+                                 <td class="px-4 py-3">@include('books.status')</td>
+                                 <td class="px-4 py-3 text-right space-x-3 whitespace-nowrap">
+                                     <a href="{{ route('books.show', $book) }}" class="text-slate-700 underline">View</a>
+-                                    {{-- more-actions --}}
++                                    <a href="{{ route('books.edit', $book) }}" class="text-slate-700 underline">Edit</a>
++                                    {{-- delete --}}
+                                 </td>
+                             </tr>
+                         @empty
+diff --git a/routes/web.php b/routes/web.php
+index 5875224..99f8f0a 100644
+--- a/routes/web.php
++++ b/routes/web.php
+@@ -19,7 +19,7 @@
+ });
+ 
+ Route::middleware('auth')->group(function () {
+-    Route::resource('books', BookController::class)->only(['index', 'create', 'store', 'show']);
++    Route::resource('books', BookController::class)->only(['index', 'create', 'store', 'show', 'edit', 'update']);
+ });
+ 
+ require __DIR__.'/auth.php';

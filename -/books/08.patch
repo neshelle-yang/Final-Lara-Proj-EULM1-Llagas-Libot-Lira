@@ -1,0 +1,78 @@
+diff --git a/app/Http/Controllers/BookController.php b/app/Http/Controllers/BookController.php
+index ac78ac0..6f5e4e7 100644
+--- a/app/Http/Controllers/BookController.php
++++ b/app/Http/Controllers/BookController.php
+@@ -31,6 +31,11 @@ public function store(Request $request)
+         return redirect()->route('books.index')->with('success', 'Book added.');
+     }
+ 
++    public function show(Book $book)
++    {
++        return view('books.show', compact('book'));
++    }
++
+     private function validated(Request $request, ?Book $book = null): array
+     {
+         $data = $request->validate([
+diff --git a/resources/views/books/index.blade.php b/resources/views/books/index.blade.php
+index 7fbdf22..e376126 100644
+--- a/resources/views/books/index.blade.php
++++ b/resources/views/books/index.blade.php
+@@ -37,7 +37,8 @@
+                                 <td class="px-4 py-3">{{ $book->available_copies }} of {{ $book->quantity }}</td>
+                                 <td class="px-4 py-3">@include('books.status')</td>
+                                 <td class="px-4 py-3 text-right space-x-3 whitespace-nowrap">
+-                                    {{-- actions --}}
++                                    <a href="{{ route('books.show', $book) }}" class="text-slate-700 underline">View</a>
++                                    {{-- more-actions --}}
+                                 </td>
+                             </tr>
+                         @empty
+diff --git a/resources/views/books/show.blade.php b/resources/views/books/show.blade.php
+new file mode 100644
+index 0000000..9e33efe
+--- /dev/null
++++ b/resources/views/books/show.blade.php
+@@ -0,0 +1,29 @@
++<x-app-layout>
++    <x-slot name="header">
++        <h2 class="font-semibold text-xl text-gray-800">{{ $book->title }}</h2>
++    </x-slot>
++
++    <div class="max-w-3xl mx-auto py-8 px-4 space-y-4">
++        <dl class="bg-white shadow-sm rounded-lg p-6 grid gap-4 sm:grid-cols-2">
++            @foreach ([
++                'Author' => $book->author,
++                'Category' => $book->category->category_name,
++                'ISBN' => $book->isbn,
++                'Publisher' => $book->publisher,
++                'Publication year' => $book->publication_year,
++                'Shelf location' => $book->shelf_location,
++                'Copies available' => $book->available_copies.' of '.$book->quantity,
++            ] as $label => $value)
++                <div>
++                    <dt class="text-sm text-gray-500">{{ $label }}</dt>
++                    <dd class="font-medium">{{ $value ?? 'Not set' }}</dd>
++                </div>
++            @endforeach
++            <div>
++                <dt class="text-sm text-gray-500">Status</dt>
++                <dd>@include('books.status')</dd>
++            </div>
++        </dl>
++        <a href="{{ route('books.index') }}" class="text-sm text-gray-600 underline">Back to books</a>
++    </div>
++</x-app-layout>
+diff --git a/routes/web.php b/routes/web.php
+index 78d2960..5875224 100644
+--- a/routes/web.php
++++ b/routes/web.php
+@@ -19,7 +19,7 @@
+ });
+ 
+ Route::middleware('auth')->group(function () {
+-    Route::resource('books', BookController::class)->only(['index', 'create', 'store']);
++    Route::resource('books', BookController::class)->only(['index', 'create', 'store', 'show']);
+ });
+ 
+ require __DIR__.'/auth.php';
