@@ -11,21 +11,21 @@ class BookSeeder extends Seeder
     public function run(): void
     {
         $books = [
-            ['Noli Me Tangere', 'Jose Rizal', 'Filipiniana'],
-            ['El Filibusterismo', 'Jose Rizal', 'Filipiniana'],
-            ['Florante at Laura', 'Francisco Balagtas', 'Filipiniana'],
-            ['Dekada 70', 'Lualhati Bautista', 'Filipiniana'],
+            ['Noli Me Tangere', 'Jose Rizal', 'History'],
+            ['El Filibusterismo', 'Jose Rizal', 'History'],
+            ['Florante at Laura', 'Francisco Balagtas', 'Fiction'],
+            ['Dekada 70', 'Lualhati Bautista', 'Fiction'],
             ['Pride and Prejudice', 'Jane Austen', 'Fiction'],
-            ['Frankenstein', 'Mary Shelley', 'Fiction'],
+            ['Steve Jobs', 'Walter Isaacson', 'Biography'],
             ['The Hobbit', 'J.R.R. Tolkien', 'Fiction'],
-            ['Clean Code', 'Robert C. Martin', 'Information Technology'],
-            ['The Pragmatic Programmer', 'Andrew Hunt', 'Information Technology'],
-            ['Database System Concepts', 'Abraham Silberschatz', 'Information Technology'],
-            ['Computer Networks', 'Andrew Tanenbaum', 'Information Technology'],
+            ['Clean Code', 'Robert C. Martin', 'Technology'],
+            ['The Pragmatic Programmer', 'Andrew Hunt', 'Technology'],
+            ['Database System Concepts', 'Abraham Silberschatz', 'Technology'],
+            ['Calculus', 'James Stewart', 'Mathematics'],
             ['A Brief History of Time', 'Stephen Hawking', 'Science'],
             ['Cosmos', 'Carl Sagan', 'Science'],
             ['Sapiens', 'Yuval Noah Harari', 'History'],
-            ['The Revolt of the Masses', 'Teodoro Agoncillo', 'History'],
+            ['History of the Filipino People', 'Teodoro Agoncillo', 'History'],
         ];
 
         foreach ($books as $i => [$title, $author, $category]) {
