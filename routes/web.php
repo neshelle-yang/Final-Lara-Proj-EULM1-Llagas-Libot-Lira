@@ -19,7 +19,10 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
-    Route::resource('books', BookController::class);
+    Route::resource('books', BookController::class)->except(['destroy']);
+    Route::delete('/books/{book}', [BookController::class, 'destroy'])
+        ->middleware('admin')
+        ->name('books.destroy');
 });
 
 require __DIR__.'/auth.php';
