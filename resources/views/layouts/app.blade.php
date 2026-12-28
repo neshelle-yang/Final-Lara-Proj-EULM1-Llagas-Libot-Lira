@@ -29,6 +29,19 @@
 
             <!-- Page Content -->
             <main>
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+                     @if (session('success'))
+                        <div class="mb-4 rounded-md bg-slate-50 border border-slate-300 px-4 py-3 text-sm text-slate-900">
+                            {{ session('success') }}
+                        </div>
+                    @endif
+
+                    @if (session('error'))
+                        <div class="mb-4 rounded-md bg-red-50 border border-red-300 px-4 py-3 text-sm text-red-900">
+                            {{ session('error') }}
+                        </div>
+                    @endif
+                        </div>
                 {{ $slot }}
             </main>
         </div>
