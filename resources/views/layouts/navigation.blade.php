@@ -1,106 +1,90 @@
-<nav x-data="{ open: false }" class="bg-white border-b border-gray-100">
-    <!-- Primary Navigation Menu -->
+<nav x-data="{ open: false }" class="bg-slate-800 border-b border-slate-900 text-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between h-16">
-            <div class="flex">
-                <!-- Logo -->
-                <div class="shrink-0 flex items-center">
-                    <a href="{{ route('dashboard') }}">
-                        <x-application-logo class="block h-9 w-auto fill-current text-gray-800" />
+            <div class="flex items-center space-x-6">
+                <a href="{{ route('dashboard') }}" class="font-semibold tracking-tight text-white">
+                    Library Management System
+                </a>
+
+                <div class="hidden sm:flex sm:space-x-2">
+                    <a href="{{ route('dashboard') }}"
+                       class="px-3 py-2 rounded-md text-sm font-medium {{ request()->routeIs('dashboard') ? 'bg-slate-900 text-white' : 'text-slate-200 hover:bg-slate-700 hover:text-white' }}">
+                        Dashboard
                     </a>
-                </div>
 
-                <!-- Navigation Links -->
-                <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                    <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                        {{ __('Dashboard') }}
-                    </x-nav-link>
-                    <x-nav-link :href="route('books.index')" :active="request()->routeIs('books.*')">
-                        Books
-                    </x-nav-link>
+                    @if (Route::has('books.index'))
+                        <a href="{{ route('books.index') }}"
+                           class="px-3 py-2 rounded-md text-sm font-medium {{ request()->routeIs('books.*') ? 'bg-slate-900 text-white' : 'text-slate-200 hover:bg-slate-700 hover:text-white' }}">
+                            Books
+                        </a>
+                    @endif
+
+                    @if (Route::has('categories.index'))
+                        <a href="{{ route('categories.index') }}"
+                           class="px-3 py-2 rounded-md text-sm font-medium {{ request()->routeIs('categories.*') ? 'bg-slate-900 text-white' : 'text-slate-200 hover:bg-slate-700 hover:text-white' }}">
+                            Categories
+                        </a>
+                    @endif
+
+                    @if (Route::has('members.index'))
+                        <a href="{{ route('members.index') }}"
+                           class="px-3 py-2 rounded-md text-sm font-medium {{ request()->routeIs('members.*') ? 'bg-slate-900 text-white' : 'text-slate-200 hover:bg-slate-700 hover:text-white' }}">
+                            Members
+                        </a>
+                    @endif
+
+                    @if (Route::has('borrowings.index'))
+                        <a href="{{ route('borrowings.index') }}"
+                           class="px-3 py-2 rounded-md text-sm font-medium {{ request()->routeIs('borrowings.*') ? 'bg-slate-900 text-white' : 'text-slate-200 hover:bg-slate-700 hover:text-white' }}">
+                            Borrowings
+                        </a>
+                    @endif
                 </div>
             </div>
 
-            <!-- Settings Dropdown -->
-            <div class="hidden sm:flex sm:items-center sm:ms-6">
-                <x-dropdown align="right" width="48">
-                    <x-slot name="trigger">
-                        <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
-                            <div>{{ Auth::user()->name }}</div>
+            <div class="hidden sm:flex sm:items-center sm:space-x-3">
+                <span class="px-2.5 py-1 text-xs font-semibold rounded bg-slate-700 text-slate-100">
+                    {{ Auth::user()->role ?? 'Staff' }}
+                </span>
 
-                            <div class="ms-1">
-                                <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                </svg>
-                            </div>
-                        </button>
-                    </x-slot>
+                <a href="{{ route('profile.edit') }}" class="text-sm text-slate-200 hover:text-white">
+                    {{ Auth::user()->name }}
+                </a>
 
-                    <x-slot name="content">
-                        <x-dropdown-link :href="route('profile.edit')">
-                            {{ __('Profile') }}
-                        </x-dropdown-link>
-
-                        <!-- Authentication -->
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-
-                            <x-dropdown-link :href="route('logout')"
-                                    onclick="event.preventDefault();
-                                                this.closest('form').submit();">
-                                {{ __('Log Out') }}
-                            </x-dropdown-link>
-                        </form>
-                    </x-slot>
-                </x-dropdown>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="px-3 py-1.5 text-sm rounded-md bg-slate-700 hover:bg-slate-600 text-white">
+                        Log Out
+                    </button>
+                </form>
             </div>
 
-            <!-- Hamburger -->
             <div class="-me-2 flex items-center sm:hidden">
-                <button @click="open = ! open" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:bg-gray-100 focus:text-gray-500 transition duration-150 ease-in-out">
-                    <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
-                        <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                        <path :class="{'hidden': ! open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
+                <button @click="open = ! open" class="p-2 rounded-md text-slate-200 hover:bg-slate-700 hover:text-white">
+                    <span class="text-sm font-medium">Menu</span>
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- Responsive Navigation Menu -->
-    <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
-        <div class="pt-2 pb-3 space-y-1">
-            <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                {{ __('Dashboard') }}
-            </x-responsive-nav-link>
-            <x-responsive-nav-link :href="route('books.index')" :active="request()->routeIs('books.*')">
-                Books
-            </x-responsive-nav-link>
-        </div>
-
-        <!-- Responsive Settings Options -->
-        <div class="pt-4 pb-1 border-t border-gray-200">
-            <div class="px-4">
-                <div class="font-medium text-base text-gray-800">{{ Auth::user()->name }}</div>
-                <div class="font-medium text-sm text-gray-500">{{ Auth::user()->email }}</div>
-            </div>
-
-            <div class="mt-3 space-y-1">
-                <x-responsive-nav-link :href="route('profile.edit')">
-                    {{ __('Profile') }}
-                </x-responsive-nav-link>
-
-                <!-- Authentication -->
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-
-                    <x-responsive-nav-link :href="route('logout')"
-                            onclick="event.preventDefault();
-                                        this.closest('form').submit();">
-                        {{ __('Log Out') }}
-                    </x-responsive-nav-link>
-                </form>
-            </div>
-        </div>
+    <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden bg-slate-900 px-4 py-3 space-y-2">
+        <a href="{{ route('dashboard') }}" class="block py-1.5 text-sm text-slate-100">Dashboard</a>
+        @if (Route::has('books.index'))
+            <a href="{{ route('books.index') }}" class="block py-1.5 text-sm text-slate-100">Books</a>
+        @endif
+        @if (Route::has('categories.index'))
+            <a href="{{ route('categories.index') }}" class="block py-1.5 text-sm text-slate-100">Categories</a>
+        @endif
+        @if (Route::has('members.index'))
+            <a href="{{ route('members.index') }}" class="block py-1.5 text-sm text-slate-100">Members</a>
+        @endif
+        @if (Route::has('borrowings.index'))
+            <a href="{{ route('borrowings.index') }}" class="block py-1.5 text-sm text-slate-100">Borrowings</a>
+        @endif
+        <a href="{{ route('profile.edit') }}" class="block py-1.5 text-sm text-slate-300">Profile ({{ Auth::user()->role ?? 'Staff' }})</a>
+        <form method="POST" action="{{ route('logout') }}">
+            @csrf
+            <button type="submit" class="text-sm text-slate-300 hover:text-white">Log Out</button>
+        </form>
     </div>
 </nav>
