@@ -1,4 +1,5 @@
 import './books';
+import './borrowings';
 
 
 import Alpine from 'alpinejs';
